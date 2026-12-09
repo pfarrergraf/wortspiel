@@ -32,8 +32,11 @@ export function pantomimeCategories(pool) {
   }));
 }
 
+// `pool.also` lists words that already live in one category and additionally
+// appear in another (e.g. "Krippe" in Glaube and Weihnachten). They keep their
+// id, emoji, points and home category; they only gain the extra category.
 export function pantomimeCards(pool) {
-  return Object.entries(pool.words).flatMap(([category, entries]) =>
+  const cards = Object.entries(pool.words).flatMap(([category, entries]) =>
     entries.map(([word, emoji, points]) => ({
       id: pantomimeId(word),
       word,
@@ -46,6 +49,15 @@ export function pantomimeCards(pool) {
       emoji,
     })),
   );
+  const byId = new Map(cards.map((card) => [card.id, card]));
+  for (const [category, words] of Object.entries(pool.also ?? {}))
+    for (const word of words) {
+      const card = byId.get(pantomimeId(word));
+      if (!card) throw new Error(`Unknown pantomime word in also.${category}: ${word}`);
+      const id = `${CATEGORY_PREFIX}${category}`;
+      if (!card.categories.includes(id)) card.categories.push(id);
+    }
+  return cards;
 }
 
 export const isPantomime = (settings) => settings?.gameMode === PANTOMIME;

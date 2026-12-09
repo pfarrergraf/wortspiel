@@ -23,7 +23,12 @@ test("reviewed sports source is fully integrated after the existing packs", asyn
   const pack = await json("../data/packs/sports-plus.json");
   const order = await json("../data/pack-order.json");
   assert.equal(pack.cards.length, 120);
-  assert.equal(order.at(-1), "sports-plus.json");
+  assert.deepEqual(order.slice(0, order.indexOf("sports-plus.json") + 1), [
+    "camp.json", "faith-plus.json", "friends.json", "future.json", "gaming.json", "hobbies.json", "music.json",
+    "planet.json", "school.json", "slang.json", "social.json", "style.json", "food-plus.json", "fantasy.json", "sports-plus.json",
+  ]);
+  // Later packs are only appended after it (XMAS-01 added christmas.json).
+  assert.deepEqual(order.slice(order.indexOf("sports-plus.json") + 1), ["christmas.json"]);
   for (const source of pack.cards) {
     const card = byId.get(`de:${normalize(source.word)}`);
     assert.ok(card?.categories.includes("sports"), source.word);

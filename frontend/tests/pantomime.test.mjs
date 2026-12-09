@@ -44,6 +44,22 @@ test("every shipped pantomime word keeps its id", () => {
   assert.deepEqual(shippedIds.filter((id) => !ids.has(id)), []);
 });
 
+test("words listed under also keep their id and home category and gain the extra one", () => {
+  for (const [category, list] of Object.entries(pool.also)) {
+    assert.ok(pool.categories.some((c) => c.id === category), category);
+    for (const word of list) {
+      const card = words.find((c) => c.id === pantomimeId(word));
+      assert.ok(card, word);
+      assert.notEqual(card.categories[0], `pm-${category}`, word);
+      assert.ok(card.categories.includes(`pm-${category}`), word);
+      assert.equal(card.categories.length, new Set(card.categories).size, word);
+    }
+  }
+  const christmas = words.filter((c) => c.categories.includes("pm-weihnachten"));
+  assert.ok(christmas.some((c) => c.word === "Krippe" && c.categories.includes("pm-glaube")));
+  assert.throws(() => pantomimeCards({ ...pool, also: { weihnachten: ["Gibt es nicht"] } }), /Unknown pantomime word/);
+});
+
 test("pantomime ids never collide with taboo cards of the same word", () => {
   assert.notEqual(pantomimeId("Auto"), "de:auto");
   assert.ok(!normalize("pantomime: auto").includes(":"));
